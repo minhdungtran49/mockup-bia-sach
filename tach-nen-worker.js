@@ -17,7 +17,8 @@ async function start(){
 }
 const go=async(k,x)=>{const o=await k.s.run({[k.s.inputNames[0]]:new ort.Tensor('float32',x,[1,3,1024,1024])}),t=o[k.s.outputNames[0]];return t.data};
 let q=Promise.resolve();
-onmessage=({data:{id,x}})=>q=q.then(async()=>{
+onmessage=({data:{id,x,warm}})=>q=q.then(async()=>{
+  if(warm){try{sess??=start().catch(e=>{sess=null;throw e});const k=await sess;if(k.gpu)await go(k,new Float32Array(3*1024*1024))}catch(e){}return}
   try{
     sess??=start().catch(e=>{sess=null;throw e});const k=await sess;let y;
     try{y=await go(k,x)}catch(e){if(!k.gpu)throw e;k.s=await ort.InferenceSession.create(k.m,{executionProviders:['wasm']});k.gpu=false;y=await go(k,x)}
