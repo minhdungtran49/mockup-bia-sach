@@ -78,15 +78,20 @@ main{padding:14px clamp(16px,2.5vw,32px) 60px;max-width:1600px;margin:auto}
  .lk{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:auto}
  .side button{border:0;background:none;color:var(--sub);font-size:14px;min-height:36px;padding:0;white-space:nowrap}
  .side button:hover{color:var(--link);text-decoration:underline}
- .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
- .pic{border:0;border-radius:10px;background:none;padding:10px 6px 6px;width:100%;display:grid;justify-items:center;gap:8px;position:relative}
- .pic canvas{height:clamp(190px,28vh,320px);width:100%;object-fit:contain}
- .pic span{font-size:14px;color:var(--sub)}.pic small{display:none}
- .pic:hover,.pic:focus-visible{background:var(--bg)}
- .pic em{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);opacity:0;font-style:normal;font-weight:600;font-size:15px;padding:9px 20px;border-radius:8px;background:var(--red);color:#fff;white-space:nowrap}
- .pic:hover em,.pic:focus-visible em,.pic.wait em{opacity:1}.pic.wait em{background:#1b1918}
+ .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+ .pic{border-radius:10px;padding:10px 8px 8px;display:flex;flex-direction:column;gap:8px}
+ .im{border:0;background:none;padding:0;border-radius:6px;display:block;width:100%}
+ .pic canvas{height:clamp(190px,28vh,320px);width:100%;object-fit:contain;display:block}
+ .pic small{display:none}
+ .ft{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px}
+ .ft span{font-size:14px;color:var(--sub);white-space:nowrap}
+ .ft button{border:0;border-radius:7px;min-height:34px;padding:0 11px;font-size:14px;font-weight:600;white-space:nowrap;display:none}
+ .cp{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.dn{background:var(--red);color:#fff}.dn em{font-style:normal}
+ .pic:hover,.pic:focus-within{background:var(--bg)}
+ .pic:hover .ft span,.pic:focus-within .ft span,.pic.wait .ft span{margin-right:auto}
+ .pic:hover .ft button,.pic:focus-within .ft button,.pic.wait .dn{display:block}.pic.wait .dn{background:#1b1918}
  .pic.got span{color:light-dark(#17693a,#8fd6a8);font-weight:600}.pic.got span::after{content:" ✓"}
- @media(hover:none){.pic span{color:var(--link);font-weight:600}}
+ @media(hover:none){.ft{flex-wrap:wrap}.ft span{width:100%;text-align:center}.ft button{display:block;min-height:40px}}
  @media(max-width:760px){article{grid-template-columns:minmax(0,1fr);gap:12px}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}}
  </style>
  <div id="list"></div>
@@ -302,24 +307,27 @@ function findCover(img){
   if(W/H<.85){ // bìa đứng, nền trắng, có khung kẻ bên trong: bên trong khung cũng trắng thì đó là hình trang trí, không phải mép bìa
     const m=Math.round((r-l)*.03)+3;if((row(t+m,l+m,r-m)+row(b-m,l+m,r-m)+col(l+m,t+m,b-m)+col(r-m,t+m,b-m))/4<.25)return null;
   }
+  let auto=sure;
   if(!sure){
-    // Chỉ đoán với ảnh gần vuông (kiểu ảnh sản phẩm); mép có đoạn liền dài từ 30% là mép bìa
+    // Chỉ tự cắt theo chiều mà cả hai mép đều chắc chắn, chiều kia giữ nguyên để không mất phần trắng của bìa.
+    // Còn lại chỉ ghi khung gợi ý, người dùng bấm Tách nền mới cắt.
     if(W/H<.85)return null;
-    const run=(v,p,dir,a,z)=>[0,1,2,3].some(i=>{let m=0,c=0;for(let j=a;j<=z;j++){c=off(v?at(p+dir*i,j):at(j,p+dir*i))?c+1:0;m=Math.max(m,c)}return m>(z-a)*.3});
-    S.l||=run(1,l,1,t,b);S.r||=run(1,r,-1,t,b);S.t||=run(0,t,1,l,r);S.b||=run(0,b,-1,l,r);
-    if(!(S.l&&S.r)&&!(S.t&&S.b))return null;
-    // bìa trắng không có viền: lấy lề đối diện, vì ảnh sản phẩm thường canh giữa
-    if(!S.t)t=Math.min(t,S.b?H-1-b:0);if(!S.b)b=Math.max(b,S.t?H-1-t:H-1);
-    if(!S.l)l=Math.min(l,S.r?W-1-r:0);if(!S.r)r=Math.max(r,S.l?W-1-l:W-1);
+    if(S.l&&S.r){t=0;b=H-1;auto=true}
+    else if(S.t&&S.b){l=0;r=W-1;auto=true}
+    else{
+      const run=(v,p,dir,a,z)=>[0,1,2,3].some(i=>{let m=0,c=0;for(let j=a;j<=z;j++){c=off(v?at(p+dir*i,j):at(j,p+dir*i))?c+1:0;m=Math.max(m,c)}return m>(z-a)*.3});
+      if(!(run(1,l,1,t,b)&&run(1,r,-1,t,b)))return null;
+      const m=Math.min(t,H-1-b);t=m;b=H-1-m;
+    }
   }
   if((r-l)*(b-t)<W*H*.25)return null;
   // Bỏ đường viền mảnh một màu quanh bìa
   const stat=(v,p,a,z)=>{let m=[0,0,0],q=0,c=z-a+1;for(let i=a;i<=z;i++){const o=v?at(p,i):at(i,p);let u=0;for(let j=0;j<3;j++){m[j]+=d[o+j];u+=d[o+j]}q+=u*u/9}m=m.map(x=>x/c);const u=(m[0]+m[1]+m[2])/3;return{m,sd:Math.sqrt(Math.max(0,q/c-u*u))}};
   const trim=(v,p,dir,a,z)=>{let cut=0;for(let i=0;i<4;i++){const A=stat(v,p+dir*i,a,z),B=stat(v,p+dir*(i+3),a,z);if(A.sd<26&&(Math.max(...A.m.map((x,j)=>Math.abs(x-B.m[j])))>18||B.sd>A.sd*2+12))cut=i+1}return cut+1};
   const hh=b-t,ww=r-l,ya=t+(hh*.05|0),yz=b-(hh*.05|0),xa=l+(ww*.05|0),xz=r-(ww*.05|0);
-  const cl=trim(1,l,1,ya,yz),cr=trim(1,r,-1,ya,yz),ct=trim(0,t,1,xa,xz),cb=trim(0,b,-1,xa,xz);
+  const cl=l&&trim(1,l,1,ya,yz),cr=r<W-1&&trim(1,r,-1,ya,yz),ct=t&&trim(0,t,1,xa,xz),cb=b<H-1&&trim(0,b,-1,xa,xz);
   l+=cl;r-=cr;t+=ct;b-=cb;
-  const x=Math.ceil(l/k),y=Math.ceil(t/k);return{x,y,w:Math.floor((r+1)/k)-x,h:Math.floor((b+1)/k)-y,sure};
+  const x=Math.ceil(l/k),y=Math.ceil(t/k);return{x,y,w:Math.floor((r+1)/k)-x,h:Math.floor((b+1)/k)-y,sure,auto};
 }
 // Làm nét: mạng Real-ESRGAN (realesr-general-x4v3) chạy bằng TensorFlow.js trên GPU của máy, phóng 4 lần
 const LOW=1000,small=i=>i.height<LOW,pic=it=>O.sharp&&it.hd&&it.hdOf===it.img?it.hd:it.img;
@@ -363,9 +371,9 @@ function findWrap(img){
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.imageSmoothingQuality='high';g.drawImage(img,0,0,W,H);
   const d=g.getImageData(0,0,W,H).data,v=(x,y)=>{const i=(y*W+x)*4;return Math.min(d[i],d[i+1],d[i+2])};
   const row=y=>{let n=0;for(let x=0;x<W;x+=3)n+=v(x,y)<235;return n/Math.ceil(W/3)},col=x=>{let n=0;for(let y=0;y<H;y+=3)n+=v(x,y)<235;return n/Math.ceil(H/3)};
-  // phần hình: đi từ giữa ra tới khi gặp lề trắng
-  const go=(f,p,s,e)=>{while(p!==e&&(f(p+s)>.5||p+4*s>0&&p+4*s<Math.max(W,H)-1&&f(p+s)>.3&&f(p+4*s)>.5))p+=s;return p};
-  const T=go(row,H>>1,-1,0),B=go(row,H>>1,1,H-1),L=go(col,W>>1,-1,0),E=go(col,W>>1,1,W-1);
+  // lề trắng: đi từ mép ảnh vào, bỏ qua đường viền đen mảnh sát mép; lề dày quá 12% thì không phải lề
+  const edge=(f,n,s)=>{const at=i=>f(s>0?i:n-1-i),m=Math.ceil(n*.12);let i=0;while(i<n*.006+2&&at(i)>=.5)i++;if(at(i)>=.5)return s>0?0:n-1;while(i<m&&at(i)<.5)i++;if(i>=m)i=0;return s>0?i:n-1-i};
+  const T=edge(row,H,1),B=edge(row,H,-1),L=edge(col,W,1),E=edge(col,W,-1);
   const lines=(n,p0,p1,at)=>{ // vạch tối chạy suốt dải lề từ p0 tới p1
     if(p1-p0<4)return[];const a=p0+Math.ceil((p1-p0)*.25),z=p1-Math.max(1,Math.floor((p1-p0)*.25)),dark=[];
     for(let i=0;i<n;i++){let c=0;for(let p=a;p<=z;p++)c+=at(i,p)<150;if(c>=(z-a+1)*.8)dark.push(i)}
@@ -383,15 +391,22 @@ function findWrap(img){
     const hs=group(lf.concat(rt).filter(y=>y>T&&y<B),H*.03),t0=hs.filter(l=>l[0]<H*.15).flat(),b0=hs.filter(l=>l[l.length-1]>H*.85).flat();
     return{a:a/k,b:b/k,c:c/k,t:(t0.length?Math.max(...t0):T)/k,d:(b0.length?Math.min(...b0):B+1)/k,sure:true};
   }
-  if(R<1.45)return null; // sách khổ ngang thường
-  const h=B-T+1,f=h*.69;let sp=ar-2*f;if(sp<h*.02||sp>h*.3)sp=h*.11;const F=ar-sp<2.6*f?(ar-sp)/2:f;
-  return{a:(C-sp/2)/k,b:(C+sp/2)/k,c:(C+sp/2+F)/k,t:T/k,d:(B+1)/k,sure:false};
+  // Không có dấu cắt: tìm hai nếp gáy là hai đường dọc chạy dài, đối xứng qua giữa
+  const h=B-T+1,ed=new Float32Array(W);
+  for(let x=L+3;x<E-3;x++){let n=0,c=0;for(let y=T+4;y<B-4;y+=3){c++;const i=(y*W+x-2)*4,j=(y*W+x+2)*4;n+=Math.abs(d[i]-d[j])+Math.abs(d[i+1]-d[j+1])+Math.abs(d[i+2]-d[j+2])>24}ed[x]=n/c}
+  const near5=x=>{let m=0;for(let i=-3;i<=3;i++)m=Math.max(m,ed[Math.round(x)+i]||0);return m};
+  let sp=0,best=.55;for(let w=Math.max(8,h*.02);w<h*.3;w++){const v=Math.min(near5(C-w/2),near5(C+w/2));if(v>best){best=v;sp=w}}
+  if(!sp&&R<1.9)return null; // không thấy gáy: coi là sách khổ ngang
+  const f=h*.69;if(!sp){sp=ar-2*f;if(sp<h*.02||sp>h*.3)sp=h*.11}const F=ar-sp<2.6*f?(ar-sp)/2:f;
+  // bám đúng vào nếp gáy: điểm giữa của dải nét quanh vị trí tìm được
+  const snap=x=>{if(best<=.55)return x;let p=0,q=0;for(let i=-5;i<=5;i++){const j=Math.round(x)+i;if(ed[j]>.5){p+=j;q++}}return q?p/q+.5:x},A=snap(C-sp/2),Z=snap(C+sp/2);
+  return{a:A/k,b:Z/k,c:Math.min(E+1,Z+F)/k,t:T/k,d:(B+1)/k,sure:false};
 }
 function useWrap(it,w){
   it.wrap=w;const el=it.el,si=el.querySelector('.si'),st=el.querySelector('.st'),cut=(x,x2)=>{const c=mk(Math.max(2,Math.round(x2-x)),Math.max(2,Math.round(w.d-w.t)));c.getContext('2d').drawImage(it.src,-Math.round(x),-Math.round(w.t));return c};
   it.hd=it.spineHD=null;it.hdOf=null;
   if(w){it.on=false;it.img=cut(w.b,w.c);it.spine=cut(w.a,w.b);it.th=String(Math.min(.4,Math.max(.01,(w.b-w.a)/(w.d-w.t))))}
-  else{it.spine=null;it.th=O.th;useCrop(it,!!it.box)}
+  else{it.spine=null;it.th=O.th;useCrop(it,!!it.box?.auto)}
   si.textContent=it.spine?'Bỏ ảnh gáy':'Ảnh gáy';st.disabled=!!it.spine;
   seg(el.querySelector('.seg'),'th-'+it.n,w?[[it.th,'Thật'],...TH]:TH,it.th,v=>{it.th=v;paint(it)});
   notes(it);
@@ -404,7 +419,7 @@ const pickSeg=(box,v)=>{for(const r of box.querySelectorAll('input'))r.checked=r
 // ---- mỗi bìa một hàng, mỗi kiểu đang tick một hình ----
 function paintOne(it,m){
   const el=it.tiles[m];if(!el)return;let c;force=m;try{c=render(it,620)}finally{force=null}
-  el.querySelector('canvas').replaceWith(c);el.querySelector('small').textContent=c.info;el.title='Bấm để tải · '+c.info;mark(it,m,'');
+  el.querySelector('canvas').replaceWith(c);el.querySelector('small').textContent=c.info;el.querySelector('.im').title='Bấm để tải · '+c.info;mark(it,m,'');
 }
 function mark(it,m,s){
   const el=it.tiles[m];it.got[m]=s==='got';if(!el)return;
@@ -414,9 +429,11 @@ function mark(it,m,s){
 function tiles(it){
   const box=it.el.querySelector('.pics');box.textContent='';it.tiles={};
   for(const [m,t] of KIND)if(O[m]){
-    const b=document.createElement('button');b.className='pic';b.title='Bấm để tải hình này';
-    b.innerHTML='<canvas width="10" height="14"></canvas><span></span><small></small><em>Tải</em>';b.querySelector('span').textContent=t;
-    b.setAttribute('aria-label','Tải '+t);b.onclick=()=>download([[it,m]]);
+    const b=document.createElement('div');b.className='pic';
+    b.innerHTML='<button class="im"><canvas width="10" height="14"></canvas></button><div class="ft"><span></span><button class="cp">Copy</button><button class="dn"><em>Tải</em></button></div><small></small>';b.querySelector('span').textContent=t;
+    b.querySelector('.im').setAttribute('aria-label','Tải '+t);b.querySelector('.cp').setAttribute('aria-label','Copy ảnh '+t);b.querySelector('.dn').setAttribute('aria-label','Tải ảnh '+t);
+    b.querySelector('.im').onclick=b.querySelector('.dn').onclick=()=>download([[it,m]]);
+    b.querySelector('.cp').onclick=e=>copy(e.currentTarget,()=>toBlobReady(it,m));
     box.append(b);it.tiles[m]=b;
   }
   it.el.querySelector('.gy').hidden=!O.spine;it.el.querySelector('.sp').hidden=!O.spine||!it.open;it.el.querySelector('.seg').hidden=!O.pages&&!O.spine&&!O.lie;
@@ -426,7 +443,7 @@ let turn=0;
 async function repaint(){const t=++turn;await ready;for(const it of [...items]){if(t!==turn)return;if(items.includes(it))await paint(it)}}
 function notes(it){
   const i=it.img,low=!it.demo&&small(i),hd=pic(it)!==i,z=i.width+' × '+i.height;
-  it.el.querySelector('.warn').textContent=[it.wrap&&!it.wrap.sure?'Bìa trải không có dấu cắt, đường cắt là đoán. Bấm Đường cắt để xem lại':'',it.on&&!it.box.sure?'Bìa trắng không viền, mép cắt là ước lượng, nhớ xem lại':'',low&&!hd&&!wantHD(it)?'Bìa gốc nhỏ ('+z+'), ảnh có thể mờ':''].filter(Boolean).join('. ');
+  it.el.querySelector('.warn').textContent=[it.wrap&&!it.wrap.sure?'Bìa trải không có dấu cắt, đường cắt là đoán. Bấm Đường cắt để xem lại':'',!it.wrap&&it.box&&!it.box.sure?(it.on?'Bìa trắng không viền, mép cắt là ước lượng, nhớ xem lại':'Bìa trắng không viền nên giữ nguyên ảnh. Nếu còn thừa nền, bấm Tách nền'):'',!it.wrap&&it.src.width/it.src.height>=1.35?'Đang coi là sách khổ ngang. Nếu là bìa trải, bấm Cắt bìa trải':'',low&&!hd&&!wantHD(it)?'Bìa gốc nhỏ ('+z+'), ảnh có thể mờ':''].filter(Boolean).join('. ');
   it.el.querySelector('.note').textContent=[it.wrap?'Đã cắt từ bìa trải':'',hd?'Đã làm nét từ '+z:wantHD(it)?'Đang làm nét...':''].filter(Boolean).join('. ');
   const e=it.el.querySelector('.ed');e.hidden=!it.wrap&&it.src.width/it.src.height<1.1;e.textContent=it.wrap?'Đường cắt':'Cắt bìa trải';
 }
@@ -449,7 +466,7 @@ function useCrop(it,on){
 function add(img,name){
   const el=document.createElement('article'),n=++seq;
   el.innerHTML='<div class="side"><input type="text" class="name" aria-label="Tên file" title="Tên file khi tải về"><div class="note"></div><div class="warn"></div><div class="seg" role="radiogroup" aria-label="Độ dày riêng cuốn này"></div><div class="sp"><input type="text" class="st" placeholder="Chữ trên gáy" aria-label="Chữ trên gáy"><button class="si">Ảnh gáy</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden></div><div class="lk"><button class="gy">Sửa gáy</button><button class="ed" hidden></button><button class="cut" hidden></button><button class="rm">Xóa</button></div></div><div class="pics"></div>';
-  const q=c=>el.querySelector(c),wr=findWrap(img),it={n,img,src:img,box:wr?null:findCover(img),name,el,th:O.th,tiles:{},got:{}};
+  const q=c=>el.querySelector(c),w0=findWrap(img),wr=w0&&w0.d-w0.t>img.height*.6&&w0.c-w0.b>img.width*.12?w0:null,it={n,img,src:img,box:wr?null:findCover(img),name,el,th:O.th,tiles:{},got:{}};
   q('.name').id='name-'+n;q('.name').value=name;q('.name').oninput=e=>{it.name=e.target.value;for(const m of kinds())mark(it,m,'')};
   seg(q('.seg'),'th-'+n,TH,it.th,v=>{it.th=v;paint(it)});
   const st=q('.st'),si=q('.si'),sf=q('.sp [type=file]');let tm;st.id='spine-'+n;
@@ -461,7 +478,7 @@ function add(img,name){
   q('.cut').onclick=()=>{useCrop(it,!it.on);paint(it);enhance(it)};
   q('.gy').onclick=()=>{it.open=!it.open;q('.sp').hidden=!it.open;if(it.open&&!st.disabled)st.focus()};
   q('.ed').onclick=()=>edit(it);
-  useCrop(it,!!it.box);if(wr)useWrap(it,wr);tiles(it);return it;
+  useCrop(it,!!it.box?.auto);if(wr)useWrap(it,wr);tiles(it);return it;
 }
 const order=()=>$('list').replaceChildren(...items.map(i=>i.el));
 function status(){
@@ -541,6 +558,16 @@ const download=list=>{ // list: [[bìa, kiểu], ...]
     }
   });
 };
+// ---- copy ảnh vào clipboard, dán thẳng vào Figma, slide, khung chat ----
+async function copy(btn,make){
+  const t=btn.textContent;if(t!=='Copy')return;
+  if(!navigator.clipboard?.write||!window.ClipboardItem)return msg('Trình duyệt này chưa hỗ trợ copy ảnh, hãy dùng nút Tải.');
+  btn.textContent='Đang copy...';
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':make()})]);btn.textContent='Đã copy ✓';msg('Đã copy ảnh, giờ dán vào chỗ cần dùng.')}
+  catch(e){btn.textContent='Copy';return msg(HOST?'Trong Claude không copy được ảnh. Hãy mở tool ở link chung hoặc bấm Tải.':'Chưa copy được, hãy thử lại hoặc bấm Tải.')}
+  setTimeout(()=>btn.textContent='Copy',1800);
+}
+const toBlobReady=async(it,m)=>{if(wantHD(it))msg('Đang làm nét, xong sẽ copy ngay...');let p;do{p=line;await p}while(p!==line);return toBlob(it,m)};
 const all=()=>{const m=kinds();if(items.length)download(items.flatMap(it=>m.map(k=>[it,k])))};
 $('all').onclick=all;$('clear').onclick=()=>remove([...items],'Đã xóa hết.');
 $('add').onclick=$('empty').onclick=()=>$('file').click();
