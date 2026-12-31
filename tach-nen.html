@@ -95,7 +95,7 @@ try{const o=JSON.parse(localStorage.getItem('tach-nen')||'{}');for(const k in O)
 if(!['caro','trang','den'].includes(O.view))O.view='caro';
 const keep=()=>{try{localStorage.setItem('tach-nen',JSON.stringify(O))}catch(e){}},MAC=/Mac|iPhone|iPad/.test(navigator.platform);
 const seg=(box,name,list,val,fn)=>{box.innerHTML=list.map(([v,t])=>'<label><input class="vh" type="radio" name="'+name+'" value="'+v+'"'+(v===val?' checked':'')+'>'+t+'</label>').join('');box.onchange=e=>fn(e.target.value)};
-let items=[],seq=0;
+let items=[],seq=0,net;
 const script=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(Error('không nạp được thư viện'));document.head.append(e)});
 const loadNet=()=>net??=(async()=>{
   if(!window.tf)await script('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
@@ -236,7 +236,7 @@ const run=it=>line=line.then(async()=>{
 });
 function add(src,name){
   const el=document.createElement('article'),n=++seq;
-  el.innerHTML='<button class="pic"><canvas></canvas><em></em></button><div class="nm"><input type="text" aria-label="Tên file"><span class="ok"></span></div><div class="seg" role="radiogroup" aria-label="Cách tách"></div><div class="note"></div><div class="lk"><button class="br">Sửa bằng cọ</button><button class="cmp">Giữ để xem ảnh gốc</button><button class="rm">Xóa</button></div>';
+  el.innerHTML='<button class="pic"><canvas></canvas><em></em></button><div class="nm"><input type="text" aria-label="Tên file"><span class="ok"></span></div><div class="seg" role="radiogroup" aria-label="Cách tách"></div><div class="note"></div><div class="lk"><button class="br">Sửa bằng cọ</button><button class="cmp" title="Nhấn giữ để so với ảnh gốc">Xem gốc</button><button class="rm">Xóa</button></div>';
   const q=c=>el.querySelector(c),it={src,name,el,mode:'ai',own:ownAlpha(src)};
   const p=flat(src,620);q('canvas').replaceWith(p);
   q('input').id='name-'+n;q('input').value=name;q('input').oninput=e=>{it.name=e.target.value;done(it,false)};
