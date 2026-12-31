@@ -16,6 +16,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cu
 <style>
 header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px clamp(16px,2.5vw,32px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
 h1{font-size:19px;line-height:1.1;font-weight:800;margin:0;white-space:nowrap}
+nav{display:flex;gap:2px;margin-left:-10px}
+nav a,nav b{font-size:17px;line-height:44px;font-weight:800;padding:0 10px;white-space:nowrap;text-decoration:none;color:var(--sub);border-radius:8px}nav b{color:var(--ink);box-shadow:inset 0 -3px var(--red);border-radius:0}nav a:hover{background:var(--bg)}
 #kinds{display:flex;flex-wrap:wrap;gap:2px 4px;margin-right:auto}
 .tick{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:8px;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;position:relative;user-select:none;color:var(--sub)}
 .tick:hover{background:var(--bg)}
@@ -34,11 +36,12 @@ h1{font-size:19px;line-height:1.1;font-weight:800;margin:0;white-space:nowrap}
 #opt summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 #pop{position:absolute;right:0;top:50px;width:290px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0003;padding:14px;display:grid;gap:14px}
 .grp b{display:block;font-size:14px;margin-bottom:6px}#more{display:grid;margin:0 -10px}
-@media(max-width:900px){header{gap:6px 12px}h1{margin-right:auto}#kinds{order:9;width:100%;margin:0 -10px}}
-@media(max-width:520px){header{position:static}h1{width:100%}#opt{margin-right:auto}#opt summary{padding-left:0}#pop{right:auto;left:0}#kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){header{gap:6px 12px}nav{margin-right:auto}#kinds{order:9;width:100%;margin:0 -10px}}
+@media(max-width:520px){header{position:static}nav{width:100%}#opt{margin-right:auto}#opt summary{padding-left:0}#pop{right:auto;left:0}#kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header>
- <h1>Mockup bìa sách</h1>
+ <h1 class="vh">Mockup bìa sách</h1>
+ <nav aria-label="Công cụ"><b aria-current="page">Mockup bìa</b><a id="tn" href="tach-nen.html">Tách nền</a></nav>
  <div role="group" aria-label="Kiểu mockup" id="kinds"></div>
  <details id="opt"><summary>Tùy chọn</summary><div id="pop">
   <div class="grp"><b id="lt">Độ dày cho tất cả bìa</b><div class="seg" role="radiogroup" aria-labelledby="lt" id="th"></div></div>
@@ -296,6 +299,9 @@ function findCover(img){
   const solid=(f,p,dir,a,z)=>[0,1,2,3].some(i=>f(p+dir*i,a,z)>.75);
   const S={l:solid(col,l,1,t,b),r:solid(col,r,-1,t,b),t:solid(row,t,1,l,r),b:solid(row,b,-1,l,r)};
   const sure=S.l&&S.r&&S.t&&S.b;
+  if(W/H<.85){ // bìa đứng, nền trắng, có khung kẻ bên trong: bên trong khung cũng trắng thì đó là hình trang trí, không phải mép bìa
+    const m=Math.round((r-l)*.03)+3;if((row(t+m,l+m,r-m)+row(b-m,l+m,r-m)+col(l+m,t+m,b-m)+col(r-m,t+m,b-m))/4<.25)return null;
+  }
   if(!sure){
     // Chỉ đoán với ảnh gần vuông (kiểu ảnh sản phẩm); mép có đoạn liền dài từ 30% là mép bìa
     if(W/H<.85)return null;
@@ -554,7 +560,8 @@ for(const box of['kinds','more'])$(box).onchange=e=>{
   }
   if(k==='shadow')repaint();
   if(k==='sharp'){netFail='';items.forEach(notes);repaint();items.forEach(enhance)}
-  keep();look();status();
+  keep();if(HOST){$('tn').href='https://minhdungtran49.github.io/mockup-bia-sach/tach-nen.html';$('tn').target='_blank'}
+look();status();
 };
 seg($('th'),'th',TH,O.th,v=>{O.th=v;keep();for(const it of items)if(!it.wrap){it.th=v;pickSeg(it.el.querySelector('.seg'),v)}repaint()});
 seg($('sp'),'sp',SP,O.sp,v=>{O.sp=v;keep();repaint()});
