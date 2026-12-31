@@ -1,6 +1,6 @@
 # Mockup bìa sách
 
-Thả bìa vào trang, tự ra mockup 3 kiểu: thẳng đứng, nghiêng thấy độ dày, nghiêng thấy gáy. Tải về là PNG trong suốt.
+Thả bìa vào trang, tự ra mockup 4 kiểu: thẳng đứng, nghiêng thấy độ dày, nghiêng thấy gáy, nằm nghiêng. Tải về là PNG trong suốt.
 
 Dùng tại: https://minhdungtran49.github.io/mockup-bia-sach/
 

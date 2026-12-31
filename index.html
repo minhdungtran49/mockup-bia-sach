@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mockup bìa sách</title>
-<meta name="claude:search" content="Công cụ tạo mockup bìa sách hàng loạt. Thả hoặc dán ảnh bìa, tick chọn kiểu thẳng đứng, nghiêng thấy độ dày, nghiêng thấy gáy; mỗi bìa hiện ngay các hình, bấm vào hình là tải PNG trong suốt. Tự tách nền trắng, tự cắt bìa trải lấy bìa trước và gáy, làm nét ảnh nhỏ. Thanh điều khiển đỏ ở trên, các bìa xếp thành hàng bên dưới. Còn gọi là book cover mockup generator.">
+<meta name="claude:search" content="Công cụ tạo mockup bìa sách hàng loạt. Thả hoặc dán ảnh bìa, tick chọn kiểu thẳng đứng, nghiêng thấy độ dày, nghiêng thấy gáy, nằm nghiêng; mỗi bìa hiện ngay các hình, bấm vào hình là tải PNG trong suốt. Tự tách nền trắng, tự cắt bìa trải lấy bìa trước và gáy, làm nét ảnh nhỏ. Thanh điều khiển đỏ ở trên, các bìa xếp thành hàng bên dưới. Còn gọi là book cover mockup generator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ecebe8,#1c1b1a);--ink:light-dark(#1b1918,#f3f1ee);--sub:light-dark(#5d5854,#b5aea8);--card:light-dark(#fff,#2a2826);--line:light-dark(#cfcbc6,#4a4643);--red:#c4161c;--deep:#9d0e14;--link:light-dark(#b01218,#ff9a94)}
@@ -55,8 +55,8 @@ main{padding:14px clamp(16px,2.5vw,32px) 60px;max-width:1600px;margin:auto}
 #empty{display:grid;place-items:center;align-content:center;gap:6px;width:100%;min-height:calc(100vh - 230px);border:3px dashed var(--line);border-radius:16px;background:var(--card);padding:28px 16px;text-align:center}
 #empty strong{font-size:clamp(26px,3.6vw,40px);font-weight:800;line-height:1.1}
 #empty span{color:var(--sub)}
-#show{display:flex;gap:clamp(12px,4vw,56px);align-items:center;justify-content:center;margin-bottom:22px}
-#show canvas{height:clamp(150px,34vh,300px);max-width:28vw;object-fit:contain}
+#show{display:flex;gap:clamp(10px,3vw,48px);align-items:center;justify-content:center;margin-bottom:22px}
+#show canvas{height:clamp(150px,34vh,300px);max-width:20vw;object-fit:contain}
 .over #empty,.over main{outline:4px solid var(--red);outline-offset:-4px;border-radius:16px}
 </style>
 <main>
@@ -113,12 +113,12 @@ const book=new Image();let items=[],seq=0,dl;
 const ready=new Promise((ok,no)=>{book.onload=ok;book.onerror=no;book.src=BOOK});
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 // Lựa chọn đang tick, nhớ lại cho lần sau
-const O={front:true,pages:true,spine:true,th:'.11',sp:'smear',shadow:false,sharp:true,zip:false,clean:true};
+const O={front:true,pages:true,spine:true,lie:true,th:'.11',sp:'smear',shadow:false,sharp:true,zip:false,clean:true};
 try{const o=JSON.parse(localStorage.getItem('mockup-tick')||'{}');for(const k in O)if(typeof o[k]===typeof O[k])O[k]=o[k]}catch(e){}
 if(!['.065','.11','.17'].includes(O.th))O.th='.11';
-if(!O.front&&!O.pages&&!O.spine)O.front=O.pages=O.spine=true;
+if(!O.front&&!O.pages&&!O.spine&&!O.lie)O.front=O.pages=O.spine=true;
 const keep=()=>{try{localStorage.setItem('mockup-tick',JSON.stringify(O))}catch(e){}};
-const KIND=[['front','Thẳng đứng','-thang'],['pages','Thấy độ dày','-do-day'],['spine','Thấy gáy','-gay']],SUF=Object.fromEntries(KIND.map(k=>[k[0],k[2]]));
+const KIND=[['front','Thẳng đứng','-thang'],['pages','Thấy độ dày','-do-day'],['spine','Thấy gáy','-gay'],['lie','Nằm nghiêng','-nam']],SUF=Object.fromEntries(KIND.map(k=>[k[0],k[2]]));
 const TH=[['.065','Mỏng'],['.11','Vừa'],['.17','Dày']],SP=[['smear','Theo mép bìa'],['flat','Một màu']];
 const kinds=()=>KIND.map(k=>k[0]).filter(k=>O[k]),HOST=!!window.claude?.use,MAC=/Mac|iPhone|iPad/.test(navigator.platform);
 // Vẽ khung sách co giãn 9 mảnh: gáy và góc giữ nguyên, phần giữa giãn theo khổ
@@ -138,7 +138,7 @@ function makeBook(img){
   g.globalCompositeOperation='destination-in';g.drawImage(s,0,0);
   return c;
 }
-let force=null;const mode=()=>force,tilt=()=>mode()==='pages'||mode()==='spine';
+let force=null;const mode=()=>force,tilt=()=>mode()==='pages'||mode()==='spine'||mode()==='lie';
 // Ma trận phối cảnh: điểm ảnh -> vị trí (0..1) trên bìa
 function unproject(q){
   const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,D=dx1*dy2-dx2*dy1;
@@ -171,14 +171,14 @@ function warp(g,tex,quad){
   m.putImageData(I,0,0);g.drawImage(c,x0,y0);
 }
 const grad=(g,w,h,stops)=>{const l=g.createLinearGradient(0,0,w,0);stops.forEach(([p,c])=>l.addColorStop(p,c));g.fillStyle=l;g.fillRect(0,0,w,h)};
-function pageTex(w,h){ // xấp giấy nhìn từ mép: các sọc tờ giấy mảnh
+function pageTex(w,h,back){ // xấp giấy nhìn từ mép: các sọc tờ giấy mảnh
   const c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
   g.fillStyle='#f1ece1';g.fillRect(0,0,w,h);
   for(let x=0;x<w;x++){g.fillStyle='rgba(70,58,40,'+(rnd()**2*.24)+')';g.fillRect(x,0,1,h)}
   for(let i=0;i<w*.7;i++){g.fillStyle='rgba(70,58,40,.13)';const y=rnd()*h;g.fillRect(rnd()*w|0,y,1,h*(.1+rnd()*.5))}
   const e=Math.max(2,w*.022);
   grad(g,w,h,[[0,'rgba(20,14,8,.34)'],[.1,'rgba(20,14,8,.13)'],[.55,'rgba(20,14,8,.17)'],[1,'rgba(20,14,8,.42)']]);
-  g.fillStyle='#f4f2ee';g.fillRect(0,0,e,h);g.fillStyle='#a5a19a';g.fillRect(w-e,0,e,h);
+  g.fillStyle='#f4f2ee';g.fillRect(0,0,e,h);const f=back?e*2.2:e;g.fillStyle=back||'#a5a19a';g.fillRect(w-f,0,f,h);
   return c;
 }
 function spineTex(it,front,w,h){
@@ -195,6 +195,34 @@ function spineTex(it,front,w,h){
   grad(g,w,h,[[0,'rgba(0,0,0,.5)'],[.12,'rgba(0,0,0,.3)'],[.45,'rgba(0,0,0,.13)'],[.8,'rgba(0,0,0,.2)'],[.96,'rgba(0,0,0,.34)'],[1,'rgba(0,0,0,.2)']]);
   return c;
 }
+// Sách nằm trên mặt bàn, nhìn chếch từ trên xuống: thấy bìa, cạnh giấy bên phải và cạnh giấy phía dưới.
+// U, V, N: hướng ngang bìa, dọc bìa và chiều dày trong không gian (x phải, y xuống, z ra xa mắt)
+function makeLie(it,q){
+  const U=[.867,.136,-.48],V=[-.403,.76,-.511],N=[.296,.636,.713],p=pic(it),H=2450,W=H*Math.min(1.6,Math.max(.4,p.width/p.height)),T=H*+it.th,D=H*5;
+  const pr=(x,y,t)=>{const a=[0,1,2].map(i=>(x-W/2)*U[i]+(y-H/2)*V[i]+t*N[i]),k=D/(D+a[2]);return[a[0]*k,a[1]*k]};
+  const all=[0,T].flatMap(t=>[pr(0,0,t),pr(W,0,t),pr(W,H,t),pr(0,H,t)]),X=all.map(a=>a[0]),Y=all.map(a=>a[1]),x0=Math.min(...X),y0=Math.min(...Y),sh=O.shadow,m=sh?H*.14:2;
+  const fw=Math.ceil(Math.max(...X)-x0+2*m),fh=Math.ceil(Math.max(...Y)-y0+2*m),c=mk(Math.round(fw*q),Math.round(fh*q)),g=c.getContext('2d');
+  const at=(x,y,t,dx=0,dy=0)=>{const a=pr(x,y,t);return[(a[0]-x0+m+dx)*q,(a[1]-y0+m+dy)*q]};
+  if(sh){const f=(dx,dy)=>[at(0,0,T,dx,dy),at(W,0,T,dx,dy),at(W,H,T,dx,dy),at(0,H,T,dx,dy)];
+    blob(g,f(T*.22+30,T*.18+34),80*q,.42);blob(g,f(5,9),20*q,.55)}
+  const w=Math.round(W*q),h=Math.round(H*q),tw=Math.max(8,Math.round(T*q)),front=coverTex(p,w,h,0),f=front.getContext('2d',{willReadFrequently:true});
+  const d=f.getImageData(0,0,Math.max(2,w*.012|0),h).data,ch=[[],[],[]];for(let i=0;i<d.length;i+=16)for(let j=0;j<3;j++)ch[j].push(d[i+j]);
+  const mid=ch.map(a=>a.sort((x,y)=>x-y)[a.length>>1]),col=k=>'rgb('+mid.map(v=>Math.round(v*k))+')';
+  // cạnh giấy bên phải (sáng hơn) và cạnh dưới (tối hơn, đầu trái là gáy)
+  const side=pageTex(tw,h,col(.8)),tail=pageTex(tw,w,col(.62)),a=side.getContext('2d'),b=tail.getContext('2d');
+  a.fillStyle='rgba(255,250,240,.12)';a.fillRect(0,0,tw,h);
+  b.fillStyle='rgba(30,22,14,.13)';b.fillRect(0,0,tw,w);b.fillStyle=col(.6);b.fillRect(0,0,tw,Math.max(2,w*.007));
+  const up=()=>-1.2; // lấn lên dưới bìa một chút để không hở khe
+  warp(g,side,[at(W,0,0,-1.2,up()),at(W,0,T),at(W,H,T),at(W,H,0,-1.2,up())]);
+  warp(g,tail,[at(0,H,0,0,up()),at(0,H,T),at(W,H,T),at(W,H,0,0,up())]);
+  const x=w*.034,l=Math.max(1,w*.0022);
+  grad(f,w,h,[[0,'rgba(0,0,0,.12)'],[.012,'rgba(0,0,0,.02)'],[.026,'rgba(0,0,0,0)'],[.033,'rgba(0,0,0,.18)'],[.037,'rgba(0,0,0,.08)'],[.06,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0)']]);
+  f.fillStyle='rgba(255,255,255,.14)';f.fillRect(x+l*2.2,0,l*1.4,h);
+  const G=f.createLinearGradient(0,0,w,h);G.addColorStop(0,'rgba(255,255,255,.07)');G.addColorStop(.5,'rgba(0,0,0,0)');G.addColorStop(1,'rgba(0,0,0,.09)');f.fillStyle=G;f.fillRect(0,0,w,h);
+  f.fillStyle='rgba(255,255,255,.32)';f.fillRect(w-l,0,l,h);f.fillRect(0,h-l,w,l);
+  warp(g,front,[at(0,0,0),at(W,0,0),at(W,H,0),at(0,H,0)]);
+  c.fw=fw;c.fh=fh;return c;
+}
 // Bóng mờ: vẽ hình ngoài khung, chỉ lấy phần mờ của nó
 const blob=(g,pts,b,o)=>{g.save();g.shadowColor='rgba(20,14,10,'+o+')';g.shadowBlur=b;g.shadowOffsetX=1e4;g.fillStyle='#000';g.beginPath();pts.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x-1e4,y));g.closePath();g.fill();g.restore()};
 function stand(b){ // sách thẳng đứng, thêm lề và bóng dưới chân
@@ -206,6 +234,7 @@ function stand(b){ // sách thẳng đứng, thêm lề và bóng dưới chân
 }
 // Dựng cuốn sách bìa mềm 3D. s=1: xấp giấy bên phải; s=-1: gáy bên trái. q: tỉ lệ thu nhỏ để xem trước
 function make3D(it,q){
+  if(mode()==='lie')return makeLie(it,q);
   const s=mode()==='pages'?1:-1,H=2300,r=Math.min(1.6,Math.max(.4,pic(it).width/pic(it).height)),W=H*r,T=H*+it.th,a=(s>0?33:35)*Math.PI/180,D=H*3.4;
   const P0=[0,0],P1=[-s*W*Math.cos(a),W*Math.sin(a)],P2=[s*T*Math.sin(a),T*Math.cos(a)];
   const mid=(P1[0]+P2[0])/2,pr=([x,z],y)=>{const k=D/(z+D);return[(x-mid)*k,(y-H/2)*k]};
@@ -381,7 +410,7 @@ function tiles(it){
     b.setAttribute('aria-label','Tải '+t);b.onclick=()=>download([[it,m]]);
     box.append(b);it.tiles[m]=b;
   }
-  it.el.querySelector('.sp').hidden=!O.spine;it.el.querySelector('.seg').hidden=!O.pages&&!O.spine;
+  it.el.querySelector('.sp').hidden=!O.spine;it.el.querySelector('.seg').hidden=!O.pages&&!O.spine&&!O.lie;
 }
 async function paint(it){const t=it.turn=(it.turn||0)+1;for(const m of kinds()){if(it.turn!==t)return;paintOne(it,m);await nap()}}
 let turn=0;
@@ -512,7 +541,7 @@ const tick=(k,t,key)=>'<label class="tick" title="'+(key?'Phím tắt: '+key:'')
 $('kinds').innerHTML=KIND.map((k,i)=>tick(k[0],k[1],i+1)).join('');
 $('more').innerHTML=tick('shadow','Bóng đổ','B')+tick('sharp','Làm nét','N')+(HOST?'':tick('zip','Gộp ZIP'))+tick('clean','Tự dọn bìa đã tải');
 $('clean').parentNode.title='Khi thả bìa mới, các bìa đã tải đủ sẽ tự biến mất';
-const look=()=>{$('gs').hidden=!O.spine;$('th').parentNode.hidden=!O.pages&&!O.spine};
+const look=()=>{$('gs').hidden=!O.spine;$('th').parentNode.hidden=!O.pages&&!O.spine&&!O.lie};
 for(const box of['kinds','more'])$(box).onchange=e=>{
   const k=e.target.id;O[k]=e.target.checked;
   if(SUF[k]){
@@ -529,7 +558,7 @@ addEventListener('keydown',e=>{
   const cmd=MAC?e.metaKey:e.ctrlKey;
   if(cmd&&e.key.toLowerCase()==='s'){e.preventDefault();return all()}
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=text]')||$('dlg').open)return;
-  const k={1:'front',2:'pages',3:'spine',b:'shadow',n:'sharp'}[e.key.toLowerCase()];if(k)$(k).click();
+  const k={1:'front',2:'pages',3:'spine',4:'lie',b:'shadow',n:'sharp'}[e.key.toLowerCase()];if(k)$(k).click();
 });
 $('all').title='Phím tắt: '+(MAC?'⌘S':'Ctrl+S');$('pk').textContent=MAC?'⌘V':'Ctrl+V';
 let depth=0;const hasFile=e=>[...(e.dataTransfer?.types||[])].includes('Files'),over=v=>document.body.classList.toggle('over',v);
