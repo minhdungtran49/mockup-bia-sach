@@ -195,7 +195,7 @@ function spineTex(it,front,w,h){
     const p=g.getImageData(w*.25|0,h*.1|0,Math.max(1,w*.5|0),h*.8|0).data;let L=0,k=0;for(let i=0;i<p.length;i+=64){L+=p[i]*.3+p[i+1]*.59+p[i+2]*.11;k++}
     g.save();g.translate(w/2,h/2);g.rotate(-Math.PI/2);g.textAlign='center';g.textBaseline='middle';const lt=L/k>140;g.lineJoin='round';g.lineWidth=z*.16;g.strokeStyle=lt?'rgba(255,255,255,.75)':'rgba(0,0,0,.45)';if(O.sp!=='flat')g.strokeText(tx,0,0);g.fillStyle=lt?'#1b1918':'#fff';g.fillText(tx,0,0);g.restore();
   }
-  grad(g,w,h,[[0,'rgba(0,0,0,.5)'],[.12,'rgba(0,0,0,.3)'],[.45,'rgba(0,0,0,.13)'],[.8,'rgba(0,0,0,.2)'],[.96,'rgba(0,0,0,.34)'],[1,'rgba(0,0,0,.2)']]);
+  g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,0,w,h); // gáy tối đều hơn mặt bìa một chút, không chuyển sắc
   return c;
 }
 // Sách nằm trên mặt bàn, nhìn chếch từ trên xuống: thấy bìa, cạnh giấy bên phải và cạnh giấy phía dưới.
