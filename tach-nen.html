@@ -168,7 +168,7 @@ function findCover(img){
 // ---- mô hình tách nền ISNet, chạy trong worker để trang không bị khựng ----
 let wk,calls={},cid=0,modelReady=false;
 function worker(){
-  if(wk)return wk;wk=new Worker('tach-nen-worker.js');
+  if(wk)return wk;wk=new Worker('tach-nen-worker.js?v=df54a564');
   wk.onmessage=({data:d})=>{if(d.load!==undefined){if(d.load<1){if(items.length)msg('Đang tải mô hình tách nền lần đầu '+Math.round(d.load*100)+'%')}else modelReady=true;return}
     const c=calls[d.id];if(!c)return;delete calls[d.id];d.error?c[1](Error(d.error)):c[0](d)};
   wk.onerror=e=>{for(const k in calls){calls[k][1](Error(e.message||'không khởi động được'));delete calls[k]}wk=null};
