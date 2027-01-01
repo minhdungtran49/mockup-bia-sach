@@ -41,7 +41,7 @@ nav a,nav b{font-size:17px;line-height:44px;font-weight:800;padding:0 10px;white
 </style>
 <header>
  <h1 class="vh">Mockup bìa sách</h1>
- <nav aria-label="Công cụ"><b aria-current="page">Mockup bìa</b><a id="tn" href="tach-nen.html">Tách nền</a></nav>
+ <nav aria-label="Công cụ"><b aria-current="page">Mockup bìa</b></nav>
  <div role="group" aria-label="Kiểu mockup" id="kinds"></div>
  <details id="opt"><summary>Tùy chọn</summary><div id="pop">
   <div class="grp"><b id="lt">Độ dày cho tất cả bìa</b><div class="seg" role="radiogroup" aria-labelledby="lt" id="th"></div></div>
@@ -608,7 +608,7 @@ for(const box of['kinds','more'])$(box).onchange=e=>{
   }
   if(k==='shadow')repaint();
   if(k==='sharp'){netFail='';items.forEach(notes);repaint();items.forEach(enhance)}
-  keep();if(HOST){$('tn').href='https://minhdungtran49.github.io/mockup-bia-sach/tach-nen.html';$('tn').target='_blank'}
+  keep();
 look();status();
 };
 seg($('th'),'th',TH,O.th,v=>{O.th=v;keep();for(const it of items)if(!it.wrap){it.th=v;pickSeg(it.el.querySelector('.seg'),v)}repaint()});

@@ -7,7 +7,7 @@ Dùng tại: https://minhdungtran49.github.io/mockup-bia-sach/
 - `index.html`: toàn bộ công cụ. Ảnh bìa được xử lý trên máy người dùng, không gửi đi đâu.
 - `lam-net.json`: mô hình làm nét.
 
-- `tach-nen.html`, `tach-nen-worker.js`, `tach-nen-isnet.onnx`: trang tách nền sản phẩm, cũng chạy hoàn toàn trên máy người dùng.
+- `tach-nen.html`, `tach-nen-worker.js`, `tach-nen-isnet.onnx`: trang tách nền sản phẩm, hiện đang tắt, mở vào sẽ chuyển về trang Mockup.
 
 ## Thành phần bên thứ ba
 
