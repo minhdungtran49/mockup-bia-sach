@@ -1,4 +1,6 @@
-# Mockup bìa sách + Tách nền sản phẩm
+# Mockup bìa sách
+
+**Trang Tách nền đang tắt** theo yêu cầu (còn nhiều lỗi). `tach-nen.html` chỉ chuyển về trang Mockup. Code đầy đủ ở commit `e766f69`, bản trước đó ở `4dc47d8`. Các phần nói về Tách nền bên dưới là để dùng khi bật lại. Không tự bật lại.
 
 Công cụ web tĩnh cho team thiết kế, chạy hoàn toàn trên trình duyệt. Trả lời và viết chữ trên giao diện bằng tiếng Việt.
 Trang chạy thật: https://minhdungtran49.github.io/mockup-bia-sach/ (GitHub Pages, nhánh `main`, thư mục gốc; đẩy lên `main` là cập nhật sau khoảng 1 phút).
