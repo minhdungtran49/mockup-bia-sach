@@ -26,6 +26,13 @@ Repo công khai: không đưa ảnh bìa, file PSD hay thông tin nội bộ và
 - `render` → `shrink` → `toBlob`: xuất ảnh. `download`, `copy`: tải và copy.
 - `upscale`, `enhance`: làm nét bìa cao dưới 1000 px (`LOW`). Cũng có bản sao `upscale` trong `tach-nen.html`.
 
+## Hàm chính trong `tach-nen.html`
+- `infer` (ISNet trên cả ảnh) → `focus` (`mainPart` bỏ vật trang trí nhỏ, cắt sát quanh vật chính) → `build` → `compose`.
+- `straight`: vật có viền là đa giác ít cạnh (sách, hộp) thì dựng lại từng cạnh thẳng bám theo ảnh gốc, vá chỗ mô hình ăn khuyết. Không hợp thì trả về null và dùng `alphaFor`.
+- `upscale` ở đây khác bản trong `index.html`: chạy cho phần sản phẩm dưới 2000 px, ra tối đa 2400 px, tự bỏ qua nếu máy quá chậm.
+- Đừng chạy ISNet lần hai trên ảnh đã cắt sát: đã thử, bìa nền trắng bị thủng.
+- Bộ ảnh nên thử lại: sách trên nền nhiều đồ trang trí, bìa trắng, sách nằm nghiêng có mảng màu tối, hộp bo góc, chai lọ, nhiều cuốn đứng cạnh nhau.
+
 ## Lưu ý khi sửa
 - Sửa `tach-nen-worker.js` thì phải đổi `?v=` ở chỗ `new Worker(...)` trong `tach-nen.html`, nếu không trình duyệt giữ bản cũ và trang bị treo.
 - Chạy thử phải qua máy chủ, không mở thẳng file: `python3 -m http.server`, rồi vào `http://localhost:8000`.
