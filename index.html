@@ -35,7 +35,7 @@ nav a,nav b{font-size:17px;line-height:44px;font-weight:800;padding:0 10px;white
 #opt summary::-webkit-details-marker{display:none}#opt summary:hover,#opt[open] summary{background:var(--bg)}
 #opt summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 #pop{position:absolute;right:0;top:50px;width:290px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0003;padding:14px;display:grid;gap:14px;max-height:calc(100vh - 76px);overflow-y:auto}
-.grp b{display:block;font-size:14px;margin-bottom:6px}#kb{margin:6px 0 0;font-size:13px;color:var(--sub)}#more{display:grid;margin:0 -10px}
+.grp b{display:block;font-size:14px;margin-bottom:6px}#size{display:grid;margin:0 -10px}#size .tick{white-space:normal;padding-block:5px}#size small{display:block;font-size:13px;font-weight:400;color:var(--sub);line-height:1.3}#more{display:grid;margin:0 -10px}
 @media(max-width:900px){header{gap:6px 12px}nav{margin-right:auto}#kinds{order:9;width:100%;margin:0 -10px}}
 @media(max-width:520px){header{position:static}nav{width:100%}#opt{margin-right:auto}#opt summary{padding-left:0}#pop{right:auto;left:0}#kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -45,8 +45,7 @@ nav a,nav b{font-size:17px;line-height:44px;font-weight:800;padding:0 10px;white
  <div role="group" aria-label="Kiểu mockup" id="kinds"></div>
  <details id="opt"><summary>Tùy chọn</summary><div id="pop">
   <div class="grp"><b id="lt">Độ dày cho tất cả bìa</b><div class="seg" role="radiogroup" aria-labelledby="lt" id="th"></div></div>
-  <div class="grp"><b id="lz">Chiều cao ảnh tải về</b><div class="seg" role="radiogroup" aria-labelledby="lz" id="size"></div></div>
-  <div class="grp"><b id="lf">Loại file</b><div class="seg" role="radiogroup" aria-labelledby="lf" id="fmt"></div><p id="kb"></p></div>
+  <div class="grp"><b id="lz">Cỡ ảnh tải về</b><div role="group" aria-labelledby="lz" id="size"></div></div>
   <div class="grp" id="gs"><b id="ls">Màu gáy</b><div class="seg" role="radiogroup" aria-labelledby="ls" id="sp"></div></div>
   <div role="group" aria-label="Tùy chọn khác" id="more"></div>
  </div></details>
@@ -126,14 +125,20 @@ const book=new Image();let items=[],seq=0,dl;
 const ready=new Promise((ok,no)=>{book.onload=ok;book.onerror=no;book.src=BOOK});
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 // Lựa chọn đang tick, nhớ lại cho lần sau
-const O={front:true,pages:true,spine:true,lie:true,th:'.11',sp:'smear',size:'800',fmt:'png',shadow:false,sharp:true,zip:false,clean:true};
+const O={front:true,pages:true,spine:true,lie:true,th:'.11',sp:'smear',shadow:false,sharp:true,zip:false,clean:true};
 try{const o=JSON.parse(localStorage.getItem('mockup-tick')||'{}');for(const k in O)if(typeof o[k]===typeof O[k])O[k]=o[k]}catch(e){}
 if(!['.065','.11','.17'].includes(O.th))O.th='.11';
-if(!['800','1200','goc'].includes(O.size))O.size='800';if(O.fmt!=='webp')O.fmt='png';
 if(!O.front&&!O.pages&&!O.spine&&!O.lie)O.front=O.pages=O.spine=true;
 const keep=()=>{try{localStorage.setItem('mockup-tick',JSON.stringify(O))}catch(e){}};
 const KIND=[['front','Thẳng đứng','-thang'],['pages','Thấy độ dày','-do-day'],['spine','Thấy gáy','-gay'],['lie','Nằm nghiêng','-nam']],SUF=Object.fromEntries(KIND.map(k=>[k[0],k[2]]));
 const TH=[['.065','Mỏng'],['.11','Vừa'],['.17','Dày']],SP=[['smear','Theo mép bìa'],['flat','Một màu']];
+// Cỡ tải về. Cỡ banner luôn là mặc định mỗi lần mở trang; các cỡ khác tick khi cần, mỗi cỡ ra một file riêng
+const SIZE=[
+  {k:'web',h:800,t:'Banner',n:'PNG cao 800 px, 300 KB đến 1 MB',s:''},
+  {k:'net',h:1200,t:'Nét cao',n:'PNG cao 1200 px, 1 đến 2 MB',s:'-1200'},
+  {k:'goc',h:0,t:'Lớn nhất',n:'PNG cao khoảng 2300 px, 2 đến 8 MB',s:'-goc'},
+  {k:'nhe',h:1200,t:'Siêu nhẹ',n:'WebP cao 1200 px, dưới 250 KB',s:'-nhe',webp:true}];
+const pick=new Set(['web']),sizes=()=>SIZE.filter(z=>pick.has(z.k));
 const kinds=()=>KIND.map(k=>k[0]).filter(k=>O[k]),HOST=!!window.claude?.use,MAC=/Mac|iPhone|iPad/.test(navigator.platform);
 // Vẽ khung sách co giãn 9 mảnh: gáy và góc giữ nguyên, phần giữa giãn theo khổ
 function drawBook(g,w,h){
@@ -283,19 +288,19 @@ function tight(c){
 }
 function render(it,maxH){ // maxH: bản nhỏ để xem trước; bỏ trống: đủ cỡ, nền trong suốt
   const q=maxH&&tilt()?.42:1,b=tight(tilt()?make3D(it,q):stand(makeBook(pic(it))));
-  const ih=b.height/q,z=cap(ih)/q,info=(q<1?'Khoảng ':'')+Math.round(b.width*z)+' × '+Math.round(b.height*z)+' px';
+  const z=cap(b.height/q,sizes()[0])/q,info=(q<1?'Khoảng ':'')+Math.round(b.width*z)+' × '+Math.round(b.height*z)+' px';
   if(!maxH)return b;
   const k=Math.min(1,maxH/b.height,1000/b.width),c=mk(Math.round(b.width*k),Math.round(b.height*k)),g=c.getContext('2d');
   g.imageSmoothingQuality='high';g.drawImage(b,0,0,c.width,c.height);b.width=0;c.info=info;return c;
 }
 // Cỡ xuất: thu nhỏ từng nửa một cho mịn, rồi nén theo loại file đã chọn
-const cap=h=>O.size==='goc'?1:Math.min(1,+O.size/h);
-function shrink(c){
-  const k=cap(c.height);if(k===1)return c;const W=Math.max(1,Math.round(c.width*k)),H=Math.round(c.height*k);let s=c;
+const cap=(h,z)=>z.h?Math.min(1,z.h/h):1;
+function shrink(c,z){
+  const k=cap(c.height,z);if(k===1)return c;const W=Math.max(1,Math.round(c.width*k)),H=Math.round(c.height*k);let s=c;
   while(s.height>H*2){const t=mk(Math.ceil(s.width/2),Math.ceil(s.height/2)),g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,t.width,t.height);s.width=0;s=t}
   const o=mk(W,H),g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,W,H);s.width=0;return o;
 }
-const toBlob=(it,m,png)=>new Promise((ok,no)=>{let c;force=m||null;try{c=shrink(render(it))}finally{force=null}c.toBlob(b=>{c.width=0;b?ok(b):no(Error('Trình duyệt không xuất được ảnh'))},!png&&O.fmt==='webp'?'image/webp':'image/png',.9)});
+const toBlob=(it,m,z,png)=>new Promise((ok,no)=>{let c;force=m||null;try{c=shrink(render(it),z)}finally{force=null}c.toBlob(b=>{c.width=0;b?ok(b):no(Error('Trình duyệt không xuất được ảnh'))},!png&&z.webp?'image/webp':'image/png',.9)});
 const ext=b=>b.type==='image/webp'?'.webp':'.png',kb=b=>b.size<1e6?Math.round(b.size/1024)+' KB':(b.size/1048576).toFixed(1).replace('.',',')+' MB';
 const clean=s=>s.replace(/[\\/:*?"<>|\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim().replace(/^\.+/,'')||'bia-sach';
 
@@ -493,7 +498,7 @@ function add(img,name){
 }
 const order=()=>$('list').replaceChildren(...items.map(i=>i.el));
 function status(){
-  const n=items.length*kinds().length;$('empty').hidden=!!items.length;$('add').hidden=$('clear').hidden=!items.length;
+  const n=items.length*kinds().length*pick.size;$('empty').hidden=!!items.length;$('add').hidden=$('clear').hidden=!items.length;
   $('all').disabled=$('clear').disabled=!items.length;$('all').textContent=n?'Tải tất cả ('+n+' ảnh)':'Tải tất cả';
 }
 // xóa có hoàn tác
@@ -548,21 +553,26 @@ async function save(filename,data){
 }
 let saving=Promise.resolve();
 const download=list=>{ // list: [[bìa, kiểu], ...]
-  list.forEach(([it,m])=>mark(it,m,'wait'));
+  const Z=sizes(),N=list.length*Z.length;list.forEach(([it,m])=>mark(it,m,'wait'));
   saving=saving.then(async()=>{
     try{
       if(list.some(([it])=>wantHD(it)))msg('Đang làm nét, xong sẽ tải ngay...');
       await adding;let p;do{p=line;await p}while(p!==line);
-      let last='';const used={},names=new Map(),zip=list.length>1&&(O.zip||HOST),z=zip&&window.JSZip?new JSZip:null;
+      let last='';const used={},names=new Map(),zip=N>1&&(O.zip||HOST),z=zip&&window.JSZip?new JSZip:null;
       if(zip&&!z)throw Error('không nạp được bộ nén ZIP, hãy tải từng ảnh');
       for(const [i,[it,m]] of list.entries()){
         if(!names.has(it)){const b=clean(it.name);let n=b,k=2;while(used[n.toLowerCase()])n=b+'-'+k++;used[n.toLowerCase()]=1;names.set(it,n)}
-        const f0=names.get(it)+SUF[m];if(list.length>1)msg('Đang xuất '+(i+1)+'/'+list.length+'...');await nap();
-        const b=await toBlob(it,m),f=f0+ext(b);last=f+' ('+kb(b)+')';
-        if(z)z.file(f,b);else{await save(f,b);mark(it,m,'got');if(list.length>1)await nap(250)}
+        const f0=names.get(it)+SUF[m];
+        
+        for(const [n,sz] of Z.entries()){
+          if(N>1)msg('Đang xuất '+(i*Z.length+n+1)+'/'+N+'...');await nap();
+          const b=await toBlob(it,m,sz),f=f0+sz.s+ext(b);last=f+' ('+kb(b)+')';
+          if(z)z.file(f,b);else{await save(f,b);if(N>1)await nap(250)}
+        }
+        if(!z)mark(it,m,'got');
       }
       if(z){msg('Đang nén...');await save('mockup-bia-sach.zip',await z.generateAsync({type:'blob',compression:'STORE'}));list.forEach(([it,m])=>mark(it,m,'got'))}
-      msg('Đã tải '+(list.length>1?list.length+' ảnh.':last));
+      msg('Đã tải '+(N>1?N+' ảnh.':last));
     }catch(e){
       list.forEach(([it,m])=>{if(!it.got[m])mark(it,m,'')});
       msg(e?.code==='declined'?'Bạn đã hủy lượt tải.':e?.code==='rate_limited'?'Đang có một lượt tải chờ xác nhận, thử lại sau ít giây.':'Chưa tải được: '+(e?.message||e?.code||'lỗi không rõ'));
@@ -578,7 +588,7 @@ async function copy(btn,make){
   catch(e){btn.textContent='Copy';return msg(HOST?'Trong Claude không copy được ảnh. Hãy mở tool ở link chung hoặc bấm Tải.':'Chưa copy được, hãy thử lại hoặc bấm Tải.')}
   setTimeout(()=>btn.textContent='Copy',1800);
 }
-const toBlobReady=async(it,m)=>{if(wantHD(it))msg('Đang làm nét, xong sẽ copy ngay...');let p;do{p=line;await p}while(p!==line);return toBlob(it,m,true)};
+const toBlobReady=async(it,m)=>{if(wantHD(it))msg('Đang làm nét, xong sẽ copy ngay...');let p;do{p=line;await p}while(p!==line);return toBlob(it,m,sizes()[0],true)};
 const all=()=>{const m=kinds();if(items.length)download(items.flatMap(it=>m.map(k=>[it,k])))};
 $('all').onclick=all;$('clear').onclick=()=>remove([...items],'Đã xóa hết.');
 $('add').onclick=$('empty').onclick=()=>$('file').click();
@@ -602,9 +612,12 @@ for(const box of['kinds','more'])$(box).onchange=e=>{
 look();status();
 };
 seg($('th'),'th',TH,O.th,v=>{O.th=v;keep();for(const it of items)if(!it.wrap){it.th=v;pickSeg(it.el.querySelector('.seg'),v)}repaint()});
-const hint=()=>$('kb').textContent={'png800':'Thường 300 KB đến 1 MB','png1200':'Thường 0,7 đến 2 MB','pnggoc':'Thường 3 đến 8 MB','webp800':'Thường 40 đến 120 KB','webp1200':'Thường 70 đến 220 KB','webpgoc':'Nhẹ hơn PNG nhiều lần'}[O.fmt+O.size];
-seg($('size'),'size',[['800','800 px'],['1200','1200 px'],['goc','Gốc']],O.size,v=>{O.size=v;keep();hint();repaint()});
-seg($('fmt'),'fmt',[['png','PNG'],['webp','WebP']],O.fmt,v=>{O.fmt=v;keep();hint();items.forEach(i=>kinds().forEach(m=>mark(i,m,'')))});hint();
+$('size').innerHTML=SIZE.map(z=>'<label class="tick"><input class="vh" type="checkbox" id="z-'+z.k+'"'+(pick.has(z.k)?' checked':'')+'><i></i><span>'+z.t+'<small>'+z.n+'</small></span></label>').join('');
+$('size').onchange=e=>{
+  const k=e.target.id.slice(2);e.target.checked?pick.add(k):pick.delete(k);
+  if(!pick.size){pick.add(k);e.target.checked=true;return msg('Cần tick ít nhất một cỡ ảnh.')}
+  items.forEach(i=>kinds().forEach(m=>mark(i,m,'')));repaint();status();
+};
 seg($('sp'),'sp',SP,O.sp,v=>{O.sp=v;keep();repaint()});
 addEventListener('keydown',e=>{
   const cmd=MAC?e.metaKey:e.ctrlKey;
