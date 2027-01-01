@@ -2,6 +2,8 @@
 
 Thả bìa vào trang, tự ra mockup 4 kiểu: thẳng đứng, nghiêng thấy độ dày, nghiêng thấy gáy, nằm nghiêng. Tải về là PNG trong suốt.
 
+Có từ 2 bìa trở lên thì bấm **Ghép combo** để ghép tối đa 5 cuốn vào một hình: cạnh nhau, xòe quạt, chồng lên nhau.
+
 Dùng tại: https://minhdungtran49.github.io/mockup-bia-sach/
 
 - `index.html`: toàn bộ công cụ. Ảnh bìa được xử lý trên máy người dùng, không gửi đi đâu.

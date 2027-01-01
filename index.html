@@ -56,6 +56,7 @@ nav a,nav b{font-size:17px;line-height:44px;font-weight:800;padding:0 10px;white
 main{padding:14px clamp(16px,2.5vw,32px) 60px;max-width:1600px;margin:auto}
 #bar{display:flex;align-items:center;gap:4px 16px;min-height:44px;color:var(--sub);font-size:15px;margin-bottom:4px}#msg{flex:0 1 auto}#clear{margin-left:auto}
 #bar button{border:0;background:none;min-height:44px;white-space:nowrap;color:var(--link);font-weight:600;text-decoration:underline;padding:6px 4px}
+@media(max-width:520px){#bar{flex-wrap:wrap}#msg{width:100%}#msg:empty{display:none}#clear{margin-left:0}}
 #empty{display:grid;place-items:center;align-content:center;gap:6px;width:100%;min-height:calc(100vh - 160px);border:3px dashed var(--line);border-radius:16px;background:var(--card);padding:28px 16px;text-align:center}
 #empty strong{font-size:clamp(26px,3.6vw,40px);font-weight:800;line-height:1.1}
 #empty span{color:var(--sub)}
@@ -64,7 +65,7 @@ main{padding:14px clamp(16px,2.5vw,32px) 60px;max-width:1600px;margin:auto}
 .over #empty,.over main{outline:4px solid var(--red);outline-offset:-4px;border-radius:16px}
 </style>
 <main>
- <div id="bar"><span id="msg" role="status"></span><button id="undo" hidden>Hoàn tác</button><button id="clear">Xóa hết</button><button id="add" title="Hoặc thả, dán ảnh vào bất cứ đâu trên trang">+ Thêm bìa</button></div>
+ <div id="bar"><span id="msg" role="status"></span><button id="undo" hidden>Hoàn tác</button><button id="clear">Xóa hết</button><button id="mix" title="Ghép 2 đến 5 cuốn vào một hình. Phím tắt: G" aria-expanded="false" aria-controls="combo" hidden>Ghép combo</button><button id="add" title="Hoặc thả, dán ảnh vào bất cứ đâu trên trang">+ Thêm bìa</button></div>
  <button id="empty"><div id="show" aria-hidden="true"></div><strong>Thả bìa vào đây</strong><span>Kéo thả, dán <span id="pk">Ctrl+V</span> hoặc bấm để chọn. Nhận cả bìa trải có gáy. Nhiều bìa cùng lúc cũng được.</span></button>
  <style>
  #list{display:grid;gap:12px}
@@ -95,6 +96,15 @@ main{padding:14px clamp(16px,2.5vw,32px) 60px;max-width:1600px;margin:auto}
  @media(hover:none){.ft{flex-wrap:wrap}.ft span{width:100%;text-align:center}.ft button{display:block;min-height:40px}}
  @media(max-width:760px){article{grid-template-columns:minmax(0,1fr);gap:12px}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}}
  </style>
+ <style>
+ #combo{margin-bottom:12px}#combo .pics{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+ #tray{display:flex;flex-wrap:wrap;gap:8px;max-height:236px;overflow-y:auto;padding:3px;margin:0 -3px}
+ .side #tray button{position:relative;padding:0;min-height:0;height:70px;border-radius:4px;opacity:.45}.side #tray button:hover{opacity:1}
+ .side #tray button[aria-pressed=true]{opacity:1;outline:2px solid var(--red)}.side #tray button:focus-visible{outline:3px solid #ffb000}
+ #tray canvas{display:block;height:70px;max-width:96px;border-radius:3px}
+ #tray b{position:absolute;right:3px;bottom:3px;min-width:22px;line-height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;text-align:center}#tray b:empty{display:none}
+ </style>
+ <article id="combo" aria-label="Ghép combo" hidden><div class="side"><input type="text" class="name" id="mixname" value="combo" aria-label="Tên file combo" title="Tên file khi tải về"><div id="tray" role="group" aria-label="Chọn bìa để ghép"></div><div class="note">Bấm bìa để bỏ ra hoặc thêm vào, tối đa 5 cuốn. Cuốn số 1 đứng đầu hoặc nằm trước.</div><div class="lk"><button id="mixoff">Đóng</button></div></div><div class="pics"></div></article>
  <div id="list"></div>
 </main>
 <style>
@@ -130,7 +140,7 @@ try{const o=JSON.parse(localStorage.getItem('mockup-tick')||'{}');for(const k in
 if(!['.065','.11','.17'].includes(O.th))O.th='.11';
 if(!O.front&&!O.pages&&!O.spine&&!O.lie)O.front=O.pages=O.spine=true;
 const keep=()=>{try{localStorage.setItem('mockup-tick',JSON.stringify(O))}catch(e){}};
-const KIND=[['front','Thẳng đứng','-thang'],['pages','Thấy độ dày','-do-day'],['spine','Thấy gáy','-gay'],['lie','Nằm nghiêng','-nam']],SUF=Object.fromEntries(KIND.map(k=>[k[0],k[2]]));
+const KIND=[['front','Thẳng đứng','-thang'],['pages','Thấy độ dày','-do-day'],['spine','Thấy gáy','-gay'],['lie','Nằm nghiêng','-nam']],MIX=[['row','Cạnh nhau','-canh-nhau'],['fan','Xòe quạt','-xoe-quat'],['pile','Chồng lên nhau','-chong']],SUF=Object.fromEntries([...KIND,...MIX].map(k=>[k[0],k[2]]));
 const TH=[['.065','Mỏng'],['.11','Vừa'],['.17','Dày']],SP=[['smear','Theo mép bìa'],['flat','Một màu']];
 // Cỡ tải về. Cỡ banner luôn là mặc định mỗi lần mở trang; các cỡ khác tick khi cần, mỗi cỡ ra một file riêng
 const SIZE=[
@@ -286,8 +296,43 @@ function tight(c){
   let t=0,b=h-1,l=0,r=w-1;while(t<b&&!row(t))t++;while(b>t&&!row(b))b--;while(l<r&&!col(l))l++;while(r>l&&!col(r))r--;
   const o=mk(r-l+1,b-t+1);o.getContext('2d').drawImage(c,-l,-t);c.width=0;return o;
 }
+// ---- ghép nhiều cuốn thẳng đứng vào một hình ----
+// Chỗ đứng từng cuốn, đơn vị là chiều cao sách: x, y = giữa chân sách, a = góc xoay. Trả về theo thứ tự vẽ từ sau ra trước
+function place(list,m){
+  // Bìa đứng cao bằng nhau; bìa vuông, bìa ngang hạ thấp dần để không lấn át các cuốn khác
+  const B=list.map(it=>{const p=pic(it),r=Math.min(2.6,Math.max(.18,p.width/p.height)),h=Math.min(1,Math.sqrt(.78/r));return{it,w:h*r,h,x:0,y:0,a:0}});
+  if(m==='row'){let x=0;for(const b of B){b.x=x+b.w/2;x+=b.w+.05}return B}
+  if(m==='fan'){
+    const n=B.length,st=(n>3?10:12)*Math.PI/180,R=.9,S=B.map((_,i)=>i-(n-1)/2).sort((a,b)=>Math.abs(a)-Math.abs(b)||a-b);
+    B.forEach((b,i)=>{b.a=S[i]*st;b.x=R*Math.sin(b.a);b.y=R-R*Math.cos(b.a)});
+  }else{ // cuốn 1 ở giữa, các cuốn sau lần lượt ló ra bên trái, bên phải, nhỏ dần
+    let l=-B[0].w/2,r=-l;
+    B.forEach((b,i)=>{if(!i)return;const d=Math.ceil(i/2),k=.93**d;b.w*=k;b.h*=k;b.y=-.012*d;const o=Math.max(b.w*.48,b.w-(r-l)*.95);if(i%2){l-=o;b.x=l+b.w/2}else{r+=o;b.x=r-b.w/2}});
+  }
+  return B.reverse();
+}
+const thumbs=new WeakMap(); // sách cỡ nhỏ để xem trước, khỏi dựng lại mỗi lần đổi thứ tự
+function thumb(p){let c=thumbs.get(p);if(!c)thumbs.set(p,c=shrink(makeBook(p),{h:620}));return c}
+function makeMix(list,m,small){
+  const B=place(list,m),sh=O.shadow,pts=(b,x0=-b.w/2,x1=b.w/2,y0=-b.h,y1=0)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>[b.x+x*Math.cos(b.a)-y*Math.sin(b.a),b.y+x*Math.sin(b.a)+y*Math.cos(b.a)]);
+  const all=B.flatMap(b=>pts(b)),X=all.map(p=>p[0]),Y=all.map(p=>p[1]),M=sh?.2:.004,x0=Math.min(...X)-M,y0=Math.min(...Y)-M,W=Math.max(...X)+M-x0,H=Math.max(...Y)+M-y0;
+  const full=Math.min(BH,Math.sqrt(16e6/(W*H))),S=small?Math.min(full,560):full; // 16 triệu điểm ảnh: giới hạn canvas của Safari
+  const c=mk(Math.ceil(W*S),Math.ceil(H*S)),g=c.getContext('2d'),dev=(q,dx=0,dy=0)=>q.map(([x,y])=>[(x-x0+dx)*S,(y-y0+dy)*S]);g.imageSmoothingQuality='high';
+  if(sh)for(const b of B){
+    if(m==='fan'){blob(g,dev(pts(b),.012,.03),.05*S,.3);continue}
+    const w=b.w/2;blob(g,dev([[b.x-w*.96,b.y-.026],[b.x+w*.96,b.y-.026],[b.x+w+.02,b.y+.01],[b.x-w-.02,b.y+.01]]),.035*S,.34);
+    blob(g,dev([[b.x-w+.004,b.y-.013],[b.x+w-.004,b.y-.013],[b.x+w-.002,b.y+.003],[b.x-w+.002,b.y+.003]]),.0104*S,.55);
+  }
+  B.forEach((b,i)=>{
+    // bóng cuốn trước hắt lên cuốn sau, chỉ nằm trong lòng sách nên viền ngoài vẫn trong suốt
+    if(i&&m!=='row'){g.globalCompositeOperation='source-atop';blob(g,dev(pts(b),0,.006),.045*S,.5);blob(g,dev(pts(b)),.008*S,.4);g.globalCompositeOperation='source-over'}
+    const k=small?thumb(pic(b.it)):shrink(makeBook(pic(b.it)),{h:Math.ceil(b.h*S)});
+    g.save();g.translate((b.x-x0)*S,(b.y-y0)*S);g.rotate(b.a);g.drawImage(k,-b.w*S/2,-b.h*S,b.w*S,b.h*S);g.restore();if(!small)k.width=0;
+  });
+  c.q=S/full;return c;
+}
 function render(it,maxH){ // maxH: bản nhỏ để xem trước; bỏ trống: đủ cỡ, nền trong suốt
-  const q=maxH&&tilt()?.42:1,b=tight(tilt()?make3D(it,q):stand(makeBook(pic(it))));
+  const x=it.list&&makeMix(it.list,mode(),!!maxH),q=x?x.q:maxH&&tilt()?.42:1,b=tight(x||(tilt()?make3D(it,q):stand(makeBook(pic(it)))));
   const z=cap(b.height/q,sizes()[0])/q,info=(q<1?'Khoảng ':'')+Math.round(b.width*z)+' × '+Math.round(b.height*z)+' px';
   if(!maxH)return b;
   const k=Math.min(1,maxH/b.height,1000/b.width),c=mk(Math.round(b.width*k),Math.round(b.height*k)),g=c.getContext('2d');
@@ -427,7 +472,7 @@ function useWrap(it,w){
   seg(el.querySelector('.seg'),'th-'+it.n,w?[[it.th,'Thật'],...TH]:TH,it.th,v=>{it.th=v;paint(it)});
   notes(it);
 }
-const wantHD=it=>!it.demo&&small(it.img)&&O.sharp&&it.hdOf!==it.img&&!netFail;
+const wantHD=it=>it.list?it.list.some(wantHD):!it.demo&&small(it.img)&&O.sharp&&it.hdOf!==it.img&&!netFail;
 const nap=(t=0)=>new Promise(r=>setTimeout(r,t));
 const seg=(box,name,list,val,fn)=>{box.innerHTML=list.map(([v,t])=>'<label><input class="vh" type="radio" name="'+name+'" value="'+v+'"'+(v===val?' checked':'')+'>'+t+'</label>').join('');box.onchange=e=>fn(e.target.value)};
 const pickSeg=(box,v)=>{for(const r of box.querySelectorAll('input'))r.checked=r.value===v};
@@ -443,18 +488,50 @@ function mark(it,m,s){
   el.querySelector('em').textContent=s==='got'?'Tải lại':s==='wait'?'Đang tải...':'Tải';
 }
 function tiles(it){
-  const box=it.el.querySelector('.pics');box.textContent='';it.tiles={};
-  for(const [m,t] of KIND)if(O[m]){
+  const box=it.el.querySelector('.pics'),now=()=>it.snap?it.snap():it;box.textContent='';it.tiles={};
+  for(const [m,t] of it.snap?MIX:KIND)if(it.snap||O[m]){
     const b=document.createElement('div');b.className='pic';
     b.innerHTML='<button class="im"><canvas width="10" height="14"></canvas></button><div class="ft"><span></span><button class="cp">Copy</button><button class="dn"><em>Tải</em></button></div><small></small>';b.querySelector('span').textContent=t;
     b.querySelector('.im').setAttribute('aria-label','Tải '+t);b.querySelector('.cp').setAttribute('aria-label','Copy ảnh '+t);b.querySelector('.dn').setAttribute('aria-label','Tải ảnh '+t);
-    b.querySelector('.im').onclick=b.querySelector('.dn').onclick=()=>download([[it,m]]);
-    b.querySelector('.cp').onclick=e=>copy(e.currentTarget,()=>toBlobReady(it,m));
+    b.querySelector('.im').onclick=b.querySelector('.dn').onclick=()=>download([[now(),m]]);
+    b.querySelector('.cp').onclick=e=>copy(e.currentTarget,()=>toBlobReady(now(),m));
     box.append(b);it.tiles[m]=b;
   }
+  if(it.snap)return;
   it.el.querySelector('.gy').hidden=!O.spine;it.el.querySelector('.sp').hidden=!O.spine||!it.open;it.el.querySelector('.seg').hidden=!O.pages&&!O.spine&&!O.lie;
 }
-async function paint(it){const t=it.turn=(it.turn||0)+1;for(const m of kinds()){if(it.turn!==t)return;paintOne(it,m);await nap()}}
+async function paint(it){const t=it.turn=(it.turn||0)+1;for(const m of kinds()){if(it.turn!==t)return;paintOne(it,m);await nap()}if(mix.on&&picked().includes(it))paintMix()}
+// ---- thẻ ghép combo ----
+const mix={el:$('combo'),name:'combo',list:[],tiles:{},got:{},on:false,snap:()=>({...mix,list:picked()})};
+const picked=()=>mix.list.filter(i=>items.includes(i)).slice(0,5);
+function tray(){
+  const P=picked(),had=[...$('tray').children].indexOf(document.activeElement);
+  $('tray').replaceChildren(...items.map(it=>{
+    const b=document.createElement('button'),n=P.indexOf(it)+1,p=pic(it),c=mk(Math.max(1,Math.round(140*Math.min(1.37,p.width/p.height))),140),g=c.getContext('2d');
+    g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,c.width,140);g.drawImage(p,0,0,c.width,140);
+    b.append(c,document.createElement('b'));b.lastChild.textContent=n||'';b.title=it.name;b.setAttribute('aria-label',it.name);b.setAttribute('aria-pressed',!!n);
+    b.onclick=()=>{
+      const L=picked();if(n){if(L.length===1)return msg('Combo cần ít nhất một cuốn.');mix.list=L.filter(i=>i!==it)}
+      else{if(L.length>4)return msg('Mỗi combo tối đa 5 cuốn, hãy bỏ bớt một cuốn trước.');mix.list=[...L,it]}
+      tray();paintMix();
+    };return b;
+  }));
+  $('tray').children[had]?.focus();
+}
+let mixTm,mixTurn=0;
+const paintMix=()=>{clearTimeout(mixTm);const t=++mixTurn;mixTm=setTimeout(async()=>{
+  if(!mix.on)return;tray();
+  for(const [m] of MIX){if(t!==mixTurn||!mix.on)return;const el=mix.tiles[m],s=mix.snap();let c;force=m;try{c=render(s,620)}finally{force=null}
+    el.querySelector('canvas').replaceWith(c);el.querySelector('small').textContent=c.info;el.querySelector('.im').title='Bấm để tải · '+c.info;mark(mix,m,'');await nap()}
+},60)};
+function setMix(on){
+  mix.on=on=on&&items.length>1;$('combo').hidden=!on;$('mix').setAttribute('aria-expanded',on);if(!on)return;
+  if(picked().length<2)mix.list=items.slice(0,5);
+  if(!mix.tiles.row)tiles(mix);tray();paintMix();
+}
+$('mix').onclick=()=>{setMix(!mix.on);if(mix.on)scrollTo({top:0})};
+$('mixoff').onclick=()=>{setMix(false);$('mix').focus()};
+$('mixname').oninput=e=>{mix.name=e.target.value;for(const [m] of MIX)mark(mix,m,'')};
 let turn=0;
 async function repaint(){const t=++turn;await ready;for(const it of [...items]){if(t!==turn)return;if(items.includes(it))await paint(it)}}
 function notes(it){
@@ -499,6 +576,7 @@ function add(img,name){
 const order=()=>$('list').replaceChildren(...items.map(i=>i.el));
 function status(){
   const n=items.length*kinds().length*pick.size;$('empty').hidden=!!items.length;$('add').hidden=$('clear').hidden=!items.length;
+  $('mix').hidden=items.length<2;if(mix.on)setMix(true);
   $('all').disabled=$('clear').disabled=!items.length;$('all').textContent=n?'Tải tất cả ('+n+' ảnh)':'Tải tất cả';
 }
 // xóa có hoàn tác
@@ -623,6 +701,7 @@ addEventListener('keydown',e=>{
   const cmd=MAC?e.metaKey:e.ctrlKey;
   if(cmd&&e.key.toLowerCase()==='s'){e.preventDefault();return all()}
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=text]')||$('dlg').open)return;
+  if(e.key.toLowerCase()==='g'&&items.length>1)return $('mix').click();
   const k={1:'front',2:'pages',3:'spine',4:'lie',b:'shadow',n:'sharp'}[e.key.toLowerCase()];if(k)$(k).click();
 });
 $('all').title='Phím tắt: '+(MAC?'⌘S':'Ctrl+S');$('pk').textContent=MAC?'⌘V':'Ctrl+V';

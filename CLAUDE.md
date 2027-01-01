@@ -16,6 +16,7 @@ Repo công khai: không đưa ảnh bìa, file PSD hay thông tin nội bộ và
 - Ảnh tải về: PNG trong suốt, chỉ có cuốn sách, cắt sát mép; có bóng thì sát hết phần bóng. Bóng mặc định tắt.
 - Khổ sách luôn theo tỉ lệ bìa. Gáy là màu đều, không chuyển sắc.
 - Cỡ mặc định mỗi lần mở trang là Banner (PNG cao 800 px). Cỡ khác tick khi cần, mỗi cỡ một file riêng, không lưu lại.
+- Ghép combo: 2 đến 5 cuốn, 3 kiểu `row` cạnh nhau, `fan` xòe quạt, `pile` chồng lên nhau, đều dùng sách thẳng đứng. Bìa đứng cao bằng nhau, bìa vuông và bìa ngang thấp hơn. Không tính vào nút Tải tất cả.
 - Nút Copy và Tải nằm dưới ảnh, không che bìa.
 - Không chắc thì không tự cắt: giữ nguyên ảnh và nhắc người dùng.
 
@@ -23,6 +24,7 @@ Repo công khai: không đưa ảnh bìa, file PSD hay thông tin nội bộ và
 - `findCover`: tìm khung bìa trên nền trắng. Có bản sao trong `tach-nen.html`, sửa thì sửa cả hai.
 - `findWrap` / `useWrap` / `edit`: bìa trải. Đọc dấu cắt, tìm nếp gáy, bảng kéo đường cắt.
 - `makeBook` (thẳng đứng), `make3D` (hai kiểu nghiêng), `makeLie` (nằm nghiêng), `warp` (dán ảnh theo phối cảnh).
+- `place` (chỗ đứng từng cuốn), `makeMix` (vẽ hình ghép), `setMix` / `tray` / `paintMix` (thẻ Ghép combo). Thẻ này là một "bìa" giả có `list`, đi chung luồng `render`, `download`, `copy`.
 - `render` → `shrink` → `toBlob`: xuất ảnh. `download`, `copy`: tải và copy.
 - `upscale`, `enhance`: làm nét bìa cao dưới 1000 px (`LOW`). Cũng có bản sao `upscale` trong `tach-nen.html`.
 
@@ -33,7 +35,6 @@ Repo công khai: không đưa ảnh bìa, file PSD hay thông tin nội bộ và
 - `index.html` còn một bản trong Claude (artifact "Mockup bìa sách"). Các đoạn có `HOST` / `window.claude` là để bản đó chạy được, đừng xóa.
 
 ## Việc đang để ngỏ
-1. Ghép 2 đến 5 cuốn vào một hình (đứng cạnh nhau, xòe quạt, chồng lên nhau), xuất một PNG trong suốt. Cần ảnh mẫu banner combo của team.
-2. Thả thẳng file PDF bìa trải, đọc khổ cắt (TrimBox) trong PDF nếu có.
-3. Vẽ khung sách riêng cho kiểu Thẳng đứng, thay khung lấy từ PSD miễn phí chưa rõ giấy phép.
-4. Để sau: kiểu bìa cứng, sách đọc từ phải sang trái.
+1. Thả thẳng file PDF bìa trải, đọc khổ cắt (TrimBox) trong PDF nếu có.
+2. Vẽ khung sách riêng cho kiểu Thẳng đứng, thay khung lấy từ PSD miễn phí chưa rõ giấy phép.
+3. Để sau: kiểu bìa cứng, sách đọc từ phải sang trái.
